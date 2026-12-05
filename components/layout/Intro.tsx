@@ -41,7 +41,10 @@ import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
  * v2: the ink carries the signal field (blue from the top right, a little from
  * the bottom left; the centre, where the mark blends, stays ink). Each column
  * holds its own slice of it, so the field leaves with the columns. Voyager 1
- * drifts high on the right and fades with the labels.
+ * drifts high on the right and fades with the labels. Each column also trails a
+ * lit signal edge, parked below the screen until the exit: the page under the
+ * intro is dark too (all of it on phones), so without it the columns would leave
+ * unseen and the exit would read as a cut.
  */
 
 /** All timings in seconds. Tune here. */
@@ -105,8 +108,9 @@ function Bands({ widths, className }: { widths: readonly number[]; className: st
     const field = { left: `${-left}vw` };
     left += w;
     return (
-      <div key={i} data-band className={`absolute inset-y-0 overflow-hidden bg-ink ${className}`} style={style}>
+      <div key={i} data-band className={`vy-intro-band absolute top-0 overflow-hidden bg-ink ${className}`} style={style}>
         <div className="vy-intro-field" style={field} />
+        <div className="vy-intro-edge" />
       </div>
     );
   });

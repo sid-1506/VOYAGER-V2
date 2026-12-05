@@ -530,10 +530,29 @@ body {
 .vy-menu-field .b-cream { left: 42vw; bottom: -10%; width: 92vw; height: 78vw; background: var(--color-cream); filter: blur(80px); opacity: 0.3; }
 
 /* ---------- Intro: each column carries its slice of the field ---------- */
+/* Each column is the screen's height plus its lit edge, which waits below the
+   screen; rising by its full height, the column carries the edge up and out. */
+.vy-intro-band {
+  --intro-edge: 22vh;
+  height: calc(100% + var(--intro-edge));
+}
+.vy-intro-edge {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--intro-edge);
+  background: linear-gradient(
+    to bottom,
+    var(--color-ink),
+    #0f1d6e 38%,
+    var(--color-signal) 72%,
+    #8fa3ff 93%,
+    var(--color-paper)
+  );
+}
 .vy-intro-field {
   position: absolute;
   top: 0;
-  height: 100%;
+  height: calc(100% - var(--intro-edge));
   width: 100vw;
   /* Blue from the top right reaching in behind the word; the ring, left of
      centre, stays on ink (it blends with difference). */
