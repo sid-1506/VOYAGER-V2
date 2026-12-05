@@ -1,0 +1,72 @@
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import { Grain } from "@/components/brand/Field";
+import { ClickSound } from "@/components/layout/ClickSound";
+import { Intro } from "@/components/layout/Intro";
+import { Nav } from "@/components/layout/Nav";
+import { seo, site } from "@/content/site";
+import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
+import { pageMetadata } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site-url";
+import "./globals.css";
+
+/** Fallback for non-Apple devices; Apple devices use the system SF Pro. */
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: site.name,
+  ...pageMetadata({ path: "/", ...seo.home, absoluteTitle: true }),
+  title: { default: seo.home.title, template: `%s | ${site.name}` },
+  /* Ink mark on light browser themes, paper mark on dark. A browser that ignores
+     `media` on icons takes the last entry: the adaptive SVG, whose own media
+     query picks the colour and which defaults to ink. */
+  icons: {
+    icon: [
+      { url: "/favicon-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
+      { url: "/favicon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    // A metadata `icons` object replaces the file-based icons, so app/apple-icon.png
+    // (still served at /apple-icon.png) is listed here.
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#eaeae7",
+  colorScheme: "light",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    // suppressHydrationWarning: the boot script sets data-intro on <html> before React hydrates.
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* Starts the intro before the first paint on every full page load (not on
+            back/forward) and holds its 6s safety timeout. See lib/intro.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+      </head>
+      <body>
+        {/* Without JS the intro could never run, so it never shows. */}
+        <noscript>
+          <style>{".vy-intro-layer{display:none!important}"}</style>
+        </noscript>
+        <Intro />
+        <ClickSound />
+        <Nav />
+        {/* Single skip-link target. Next keeps visited pages mounted but hidden, so
+            per-page ids would be duplicated. */}
+        <div id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
+        <Grain />
+      </body>
+    </html>
+  );
+}
